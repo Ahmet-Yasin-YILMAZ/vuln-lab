@@ -1,0 +1,19 @@
+# Runtime veritabanı dosyaları
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Ortam / editör
+.env
+.DS_Store
+.idea/
+.vscode/

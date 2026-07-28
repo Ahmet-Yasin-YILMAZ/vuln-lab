@@ -1,0 +1,13 @@
+services:
+  vuln-lab:
+    build: .
+    container_name: vuln-lab
+    ports:
+      # Yalnızca localhost'a bind — dışarıya açılmaz.
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - vuln-lab-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  vuln-lab-data:

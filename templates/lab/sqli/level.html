@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}SQLi Lab — {{ level|upper }}{% endblock %}
+{% block content %}
+<h1>SQL Injection — Lab</h1>
+
+<div class="levelnav">
+  {% for lvl in levels %}
+  <a href="{{ url_for('sqli_lab.level', level=lvl) }}"
+     class="{{ 'active' if lvl == level }}">{{ lvl|upper }}</a>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <strong>Seviye: {{ level|upper }}</strong>
+  <p class="muted">{{ info }}</p>
+  <div class="code">SELECT id, username, role FROM users
+WHERE username='<b>{girdi}</b>' AND password='<b>{girdi}</b>'</div>
+</div>
+
+<div class="panel">
+  <h3>Giriş</h3>
+  <form class="stack" method="post">
+    <input type="text" name="username" placeholder="kullanıcı adı" autocomplete="off">
+    <input type="text" name="password" placeholder="parola" autocomplete="off">
+    <button class="btn" type="submit">Giriş yap</button>
+  </form>
+
+  {% if message %}
+  <div class="alert alert-{{ 'ok' if message[0] == 'ok' else 'err' }}">{{ message[1] }}</div>
+  {% endif %}
+
+  {% if query %}
+  <p class="muted" style="margin-top:16px">Çalıştırılan sorgu:</p>
+  <div class="code">{{ query }}</div>
+  {% endif %}
+
+  {% if result %}
+  <table class="rows">
+    <tr><th>id</th><th>username</th><th>role</th></tr>
+    <tr><td>{{ result.id }}</td><td>{{ result.username }}</td><td>{{ result.role }}</td></tr>
+  </table>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h3>İpucu</h3>
+  <p class="muted">
+    {% if level == 'low' %}
+      Klasik: kullanıcı adına <code>' OR '1'='1' -- </code> yaz.
+    {% elif level == 'medium' %}
+      Boşluklar siliniyor — boşluksuz bir yük dene, örn. <code>admin'--</code>.
+    {% else %}
+      Boşluk ve <code>--</code> engelli. Sorguyu blok yorumla kes:
+      <code>admin'/*</code> gibi.
+    {% endif %}
+  </p>
+</div>
+{% endblock %}

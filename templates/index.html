@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}vuln-lab — Ana Sayfa{% endblock %}
+{% block content %}
+<h1>vuln-lab</h1>
+<p class="lead">DVWA tarzı aşamalı öğrenme modülleri ve konuya özel CTF challenge'ları
+bir arada. Hesap gerekmez.</p>
+
+<section>
+  <h2>Lab Modülleri</h2>
+  <p class="muted">Her modül LOW / MEDIUM / HIGH zorlukta. Adım adım öğren.</p>
+  <div class="grid">
+    {% for m in modules %}
+    <article class="card">
+      <h3>{{ m.title }}</h3>
+      <p>{{ m.desc }}</p>
+      <div class="levels">
+        {% for lvl in m.levels %}
+        <a class="pill pill-{{ lvl }}"
+           href="{{ url_for(m.endpoint, level=lvl) }}">{{ lvl|upper }}</a>
+        {% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>CTF Challenges</h2>
+  <p class="muted">Konuya özel bağımsız görevler. Flag'i yakala.</p>
+  {% for topic, challenges in ctf_by_topic.items() %}
+  <h3 class="topic">{{ topic }}</h3>
+  <div class="grid">
+    {% for c in challenges %}
+    <article class="card {{ 'solved' if is_solved(c.id) }}">
+      <div class="card-head">
+        <h4>{{ c.title }}</h4>
+        <span class="pts">{{ c.points }}p</span>
+      </div>
+      <p>{{ c.desc }}</p>
+      <div class="card-foot">
+        <span class="kind kind-{{ c.kind }}">{{ c.kind }}</span>
+        {% if is_solved(c.id) %}<span class="check">✓ çözüldü</span>{% endif %}
+        <a class="btn" href="{{ url_for(c.endpoint, challenge_id=c.id) }}">Aç</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}
