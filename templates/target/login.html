@@ -1,0 +1,39 @@
+{% extends "target/base.html" %}
+{% block title %}Acme Corp — Müşteri Girişi{% endblock %}
+{% block content %}
+<h1>Müşteri Girişi</h1>
+<p class="subtitle">Hesabınıza erişmek için giriş yapın.</p>
+
+<div class="acme-card">
+  <form class="acme-form" method="post">
+    <label>Kullanıcı adı</label>
+    <input type="text" name="username" autocomplete="off">
+    <label>Parola</label>
+    <input type="text" name="password" autocomplete="off">
+    <button class="acme-btn" type="submit">Giriş yap</button>
+  </form>
+
+  {% if message %}
+  <div class="alert alert-{{ 'ok' if message[0] == 'ok' else 'err' }}">{{ message[1] }}</div>
+  {% endif %}
+
+  {% if query %}
+  <div class="code">{{ query }}</div>
+  {% endif %}
+
+  {% if error %}<div class="alert alert-err">SQL hatası: {{ error }}</div>{% endif %}
+
+  {% if rows %}
+  <table class="rows">
+    <tr>{% for k in rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
+    {% for r in rows %}<tr>{% for v in r.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+  {% endif %}
+
+  {% if revealed_flag %}<div class="flag-box">🚩 {{ revealed_flag }}</div>{% endif %}
+</div>
+
+{% include "target/_flag_submit.html" %}
+
+<a class="back-lab" href="{{ url_for('target.home') }}">← Görevlere dön</a>
+{% endblock %}

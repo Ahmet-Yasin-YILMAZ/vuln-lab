@@ -11,14 +11,14 @@ LAB_MODULES = [
         "slug": "sqli",
         "title": "SQL Injection",
         "topic": "SQLi",
-        "desc": "Parametrize edilmemiş SQL sorguları üzerinden login bypass. "
-                "Üç seviye: filtresiz, blacklist, regex WAF.",
-        "levels": ["low", "medium", "high"],
+        "desc": "Login ekranını hedef alan SQL Injection alıştırması. "
+                "Zorluk arttıkça sorgu ve filtreler sertleşir.",
+        "levels": ["low", "medium", "high", "impossible"],
         "endpoint": "sqli_lab.level",
     },
 ]
 
-# --- Konuya özel bağımsız CTF challenge'ları ---
+# --- CTF: "Acme Corp" hedef sitesindeki 3 zafiyet/flag ---
 # kind: "flag"  -> zafiyeti exploit et, DB'den flag'i çıkar
 #       "target"-> bir hedefe ulaş (ör. admin login), flag açığa çıkar
 CTF_CHALLENGES = [
@@ -27,10 +27,7 @@ CTF_CHALLENGES = [
         "topic": "SQLi",
         "title": "Kapıyı Aç",
         "kind": "target",
-        "points": 100,
-        "desc": "Login formunu SQL injection ile atlatıp admin olarak giriş yap. "
-                "Başardığında flag ekranda görünecek.",
-        "endpoint": "sqli_ctf.challenge",
+        "desc": "Müşteri giriş formunu SQL injection ile atlatıp admin olarak gir.",
         "flag": "flag{sqli_auth_bypass_101}",
     },
     {
@@ -38,10 +35,7 @@ CTF_CHALLENGES = [
         "topic": "SQLi",
         "title": "Gizli Kasa",
         "kind": "flag",
-        "points": 200,
-        "desc": "Arama kutusu UNION tabanlı SQLi'ye açık. Veritabanındaki gizli "
-                "tabloyu bulup içindeki flag'i çıkar.",
-        "endpoint": "sqli_ctf.challenge",
+        "desc": "Ürün arama kutusu UNION tabanlı SQLi'ye açık. Gizli tablodaki flag'i çıkar.",
         "flag": "flag{un10n_s3lect_l3ak}",
     },
     {
@@ -49,10 +43,7 @@ CTF_CHALLENGES = [
         "topic": "SQLi",
         "title": "Karanlıkta Sızma",
         "kind": "flag",
-        "points": 300,
-        "desc": "Bu endpoint sadece 'var/yok' cevabı veriyor. Blind boolean-based "
-                "SQLi ile admin parolasını karakter karakter çıkar, sonra doğrula.",
-        "endpoint": "sqli_ctf.challenge",
+        "desc": "Üye doğrulama sadece 'var/yok' der. Blind SQLi ile admin parolasını çıkar.",
         "flag": "flag{bl1nd_but_n0t_s1lent}",
     },
 ]

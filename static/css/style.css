@@ -159,5 +159,78 @@ input[type=text], input[type=password] {
 .levelnav a.active { color: var(--text); border-color: var(--accent); }
 
 .footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; border-top: 1px solid var(--border); }
+
+/* Ana sayfa — modül vitrini */
+.module-feature { margin-top: 8px; }
+.topic-badge {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--border);
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+.module-feature h1 { margin: 16px 0 10px; font-size: 32px; }
+.module-feature-head p { color: var(--muted); max-width: 640px; margin: 0; }
+
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top-width: 4px;
+  border-radius: 12px;
+  padding: 22px;
+  transition: transform .08s ease, border-color .12s ease;
+}
+.level-card:hover { transform: translateY(-2px); }
+.level-card.low { border-top-color: var(--green); }
+.level-card.medium { border-top-color: var(--amber); }
+.level-card.high { border-top-color: var(--red); }
+.level-card.impossible { border-top-color: var(--accent); }
+.level-name { font-size: 20px; font-weight: 700; color: var(--text); }
+.level-desc { font-size: 13px; color: var(--muted); }
+
+/* Katlanabilir ipucu / kaynak kodu */
+details.reveal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+details.reveal > summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+  user-select: none;
+}
+details.reveal > summary::-webkit-details-marker { display: none; }
+details.reveal > summary::after {
+  content: "▸";
+  float: right;
+  color: var(--muted);
+  transition: transform .12s ease;
+}
+details.reveal[open] > summary::after { transform: rotate(90deg); }
+details.reveal > summary:hover { color: var(--accent); }
+.reveal-body {
+  padding: 0 18px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.reveal-body .code { margin-top: 0; }
 table.rows { width: 100%; border-collapse: collapse; margin-top: 12px; }
 table.rows th, table.rows td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }

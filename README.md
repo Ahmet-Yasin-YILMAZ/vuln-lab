@@ -2,8 +2,8 @@
 
 Eğitim amaçlı, **bilinçli olarak zafiyetli** bir web uygulaması. İki bölümden oluşur:
 
-- **Lab Modülleri** — DVWA tarzı, aşamalı zorluk (LOW / MEDIUM / HIGH) ile öğrenme.
-- **CTF Challenges** — her biri tek bir zafiyet sınıfına odaklı, bağımsız flag görevleri.
+- **Lab Modülleri** — DVWA tarzı, aşamalı zorluk (LOW / MEDIUM / HIGH / IMPOSSIBLE) ile öğrenme.
+- **CTF** — "Acme Corp" adlı sahte bir hedef sitesi; içinde 3 SQLi açığı ve 3 flag. Yeni sekmede açılır.
 
 Hesap gerekmez; anonim çözülür. Faz 1 kapsamı: **SQL Injection**. Yapı, yeni modüllerin
 (XSS, IDOR, Command Injection, CSRF) kolayca eklenebileceği şekilde tasarlandı.
@@ -38,6 +38,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
+Port 5000 doluysa (macOS'ta AirPlay kullanabilir) farklı port ver: `PORT=5001 python app.py`.
 Veritabanları ilk açılışta otomatik seed edilir (`data/` dizini).
 
 ---
@@ -46,14 +47,18 @@ Veritabanları ilk açılışta otomatik seed edilir (`data/` dizini).
 
 | Bölüm | URL | Açıklama |
 |------|-----|----------|
-| Ana sayfa | `/` | Dashboard — modüller + CTF kartları |
-| CTF listesi | `/ctf` | Konuya göre tüm challenge'lar |
+| Ana sayfa | `/` | Lab modülleri + CTF hedef sitesine giriş |
+| CTF sitesi | `/ctf/` | "Acme Corp" hedef sitesi — ana sayfa + görevler |
 | SQLi Lab | `/lab/sqli/low` | Filtresiz login |
-| SQLi Lab | `/lab/sqli/medium` | Boşlukları silen blacklist |
-| SQLi Lab | `/lab/sqli/high` | Regex WAF filtresi |
-| SQLi CTF | `/ctf/sqli/sqli-01` | Auth bypass (target) |
-| SQLi CTF | `/ctf/sqli/sqli-02` | UNION-based leak (flag) |
-| SQLi CTF | `/ctf/sqli/sqli-03` | Blind boolean (flag) |
+| SQLi Lab | `/lab/sqli/medium` | Yorum işaretlerini silen blacklist |
+| SQLi Lab | `/lab/sqli/high` | Regex WAF (boşluk + yorum + anahtar kelime) |
+| SQLi Lab | `/lab/sqli/impossible` | Parametreli sorgu — güvenli referans |
+| CTF | `/ctf/login` | Müşteri girişi — auth bypass |
+| CTF | `/ctf/products` | Ürün arama — UNION leak |
+| CTF | `/ctf/members` | Üye doğrulama — blind boolean |
+
+Her lab seviyesinde, isteğe bağlı açılan **İpucu** ve **Kaynak kodu (sunucu tarafı)**
+kutuları bulunur; önce kendin dene, takılınca aç.
 
 ---
 
@@ -61,27 +66,35 @@ Veritabanları ilk açılışta otomatik seed edilir (`data/` dizini).
 
 ### Lab — SQLi
 
-- **LOW** — Girdi hiç filtrelenmez.
+- **LOW** — Girdi hiç filtrelenmez, doğrudan sorguya gömülür.
   Kullanıcı adı: `' OR '1'='1' -- `
 
-- **MEDIUM** — Girdideki boşluklar silinir; boşluksuz yük gerekir.
-  Kullanıcı adı: `admin'--`
+- **MEDIUM** — Yorum işaretleri (`--`, `#`, `/*`, `*/`) girdiden silinir; bu yüzden
+  yorum tabanlı yükler kırılır. Yorum kullanmadan, hem kullanıcı adına **hem de**
+  parolaya: `' OR '1'='1`
 
-- **HIGH** — Boşluk, `--` ve `or/and/union/select` engellidir. Sorguyu blok
-  yorumuyla kesip devamını iptal et.
+- **HIGH** — Boşluk, `--` ve `or/and/union/select` kelimeleri WAF tarafından reddedilir.
+  Anahtar kelime ve yorum kullanmadan, sorguyu blok yorumla kesip devamını iptal et.
   Kullanıcı adı: `admin'/*`
 
-### CTF — SQLi
+- **IMPOSSIBLE** — Parametreli sorgu kullanır; hiçbir enjeksiyonla atlatılamaz.
+  Yalnızca geçerli kimlik bilgisi çalışır. Bu seviye "doğru çözüm" referansıdır —
+  kaynak kodunu diğer seviyelerle karşılaştırarak neden güvenli olduğunu gör.
 
-- **sqli-01 (Kapıyı Aç)** — Login'i atlat:
-  Kullanıcı adı: `administrator'--` → flag ekranda görünür.
+### CTF — Acme Corp hedef sitesi (`/ctf/`, yeni sekmede açılır)
 
-- **sqli-02 (Gizli Kasa)** — UNION ile gizli tabloyu oku:
+- **Müşteri Girişi** (`/ctf/login`) — Login'i atlat:
+  Kullanıcı adı: `administrator'--` → flag açığa çıkar.
+
+- **Ürün Kataloğu** (`/ctf/products`) — UNION ile gizli tabloyu oku:
   Arama: `zzz%' UNION SELECT flag, 'x' FROM secret_vault -- `
 
-- **sqli-03 (Karanlıkta Sızma)** — Blind boolean ile admin parolasını karakter
-  karakter çıkar, ardından "Parolayı Doğrula" kutusuna gir:
-  `admin' AND substr(password,1,1)='h` → TRUE/FALSE cevabına göre ilerle.
+- **Üye Doğrulama** (`/ctf/members`) — Blind boolean ile admin parolasını karakter
+  karakter çıkar, ardından "Parolayı doğrula" kutusuna gir:
+  `admin' AND substr(password,1,1)='h` → VAR/YOK cevabına göre ilerle.
+
+Her bölümde flag açığa çıkınca "Bayrağı doğrula" kutusuna girip görevi ✓ işaretleyebilirsin
+(hesap yok, puan yok — session tabanlı takip).
 
 ---
 

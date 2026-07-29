@@ -1,0 +1,41 @@
+{% extends "target/base.html" %}
+{% block title %}Acme Corp — Üye Doğrulama{% endblock %}
+{% block content %}
+<h1>Üye Doğrulama</h1>
+<p class="subtitle">Bir kullanıcı adının sistemde kayıtlı olup olmadığını sorgulayın.</p>
+
+<div class="acme-card">
+  <h2>Kullanıcı sorgusu</h2>
+  <p>Sonuç yalnızca "VAR" / "YOK" döner (blind).</p>
+  <form class="inline" method="post">
+    <input type="hidden" name="action" value="probe">
+    <input type="text" name="q" placeholder="örn: admin' AND substr(password,1,1)='h" autocomplete="off">
+    <button class="acme-btn" type="submit">Sorgula</button>
+  </form>
+
+  {% if query %}<div class="code">{{ query }}</div>{% endif %}
+  {% if error %}<div class="alert alert-err">SQL hatası: {{ error }}</div>{% endif %}
+  {% if probe %}
+  <div class="probe-tag {{ 'probe-var' if 'VAR' in probe else 'probe-yok' }}">{{ probe }}</div>
+  {% endif %}
+</div>
+
+<div class="acme-card">
+  <h2>Parolayı doğrula</h2>
+  <p>Blind SQLi ile çıkardığın admin parolasını gir; doğruysa flag açığa çıkar.</p>
+  <form class="inline" method="post">
+    <input type="hidden" name="action" value="verify">
+    <input type="text" name="password" placeholder="çıkardığın parola" autocomplete="off">
+    <button class="acme-btn" type="submit">Doğrula</button>
+  </form>
+
+  {% if message %}
+  <div class="alert alert-{{ 'ok' if message[0] == 'ok' else 'err' }}">{{ message[1] }}</div>
+  {% endif %}
+  {% if revealed_flag %}<div class="flag-box">🚩 {{ revealed_flag }}</div>{% endif %}
+</div>
+
+{% include "target/_flag_submit.html" %}
+
+<a class="back-lab" href="{{ url_for('target.home') }}">← Görevlere dön</a>
+{% endblock %}

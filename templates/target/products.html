@@ -1,0 +1,35 @@
+{% extends "target/base.html" %}
+{% block title %}Acme Corp — Ürünler{% endblock %}
+{% block content %}
+<h1>Ürün Kataloğu</h1>
+<p class="subtitle">Aradığınız ürünü bulun.</p>
+
+<div class="acme-card">
+  <form class="inline" method="post">
+    <input type="text" name="q" placeholder="ürün ara..." autocomplete="off">
+    <button class="acme-btn" type="submit">Ara</button>
+  </form>
+
+  {% if message %}
+  <div class="alert alert-{{ 'ok' if message[0] == 'ok' else 'err' }}">{{ message[1] }}</div>
+  {% endif %}
+
+  {% if query %}<div class="code">{{ query }}</div>{% endif %}
+  {% if error %}<div class="alert alert-err">SQL hatası: {{ error }}</div>{% endif %}
+
+  {% if rows is not none %}
+    {% if rows %}
+    <table class="rows">
+      <tr>{% for k in rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
+      {% for r in rows %}<tr>{% for v in r.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+    </table>
+    {% else %}
+    <p class="small-note">Sonuç bulunamadı.</p>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% include "target/_flag_submit.html" %}
+
+<a class="back-lab" href="{{ url_for('target.home') }}">← Görevlere dön</a>
+{% endblock %}

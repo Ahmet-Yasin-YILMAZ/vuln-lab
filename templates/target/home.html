@@ -1,0 +1,25 @@
+{% extends "target/base.html" %}
+{% block title %}Acme Corp — Ana Sayfa{% endblock %}
+{% block content %}
+<section class="acme-hero">
+  <h1>Acme Corp</h1>
+  <p>Kurumsal güvenlik çözümlerinde 20 yıllık tecrübe. Müşteri portalımıza hoş geldiniz.</p>
+</section>
+
+<div class="acme-card">
+  <h2>Görevler</h2>
+  <p>Bu site bir CTF hedefidir. Aşağıdaki 3 bölümün her birinde bir SQL injection açığı
+     ve bir flag var. Bir bölümü sömür, flag'i yakala.</p>
+  <div class="task-grid">
+    {% for a in areas %}
+    <a class="task {{ 'done' if is_solved(a.id) }}" href="{{ url_for(a.endpoint) }}">
+      <span class="task-status">{{ '✓ tamamlandı' if is_solved(a.id) else '○ bekliyor' }}</span>
+      <h3>{{ a.title }}</h3>
+      <p>{{ a.hint }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<a class="back-lab" href="/">← vuln-lab ana sayfasına dön</a>
+{% endblock %}

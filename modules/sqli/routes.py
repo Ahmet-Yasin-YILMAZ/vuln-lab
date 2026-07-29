@@ -7,29 +7,52 @@ from .seed import DB_NAME
 
 bp = Blueprint("sqli_lab", __name__, url_prefix="/lab/sqli")
 
-LEVELS = ("low", "medium", "high")
-
-# HIGH seviyedeki "WAF": bu kalıplar girdi içinde görülürse istek engellenir.
-WAF = re.compile(r"(--)|(\bor\b)|(\bunion\b)|(\bselect\b)|(\band\b)|[ \t]", re.IGNORECASE)
+LEVELS = ("low", "medium", "high", "impossible")
 
 LEVEL_INFO = {
-    "low": "Girdi hiçbir filtreden geçmeden sorguya konuyor.",
-    "medium": "Basit blacklist: girdideki boşluk karakterleri siliniyor.",
-    "high": "Regex WAF: boşluk, -- yorumu ve or/and/union/select kelimeleri engelli.",
+    "low": "Girdi hiçbir filtreden geçmeden sorguya gömülüyor.",
+    "medium": "Blacklist: yorum işaretleri (--, #, /*, */) girdiden siliniyor.",
+    "high": "WAF: boşluk, -- ve or/and/union/select kelimeleri reddedilir.",
+    "impossible": "Parametreli sorgu: girdi veri olarak bağlanır, atlatılamaz.",
 }
 
+# Her seviyenin sunucu tarafındaki gerçek işleme mantığı (View Source için).
+LEVEL_SOURCE = {
+    "low": r"""# LOW — filtre yok
+query = ("SELECT id, username, role FROM users "
+         f"WHERE username='{username}' AND password='{password}'")
+row = conn.execute(query).fetchone()""",
+    "medium": r"""# MEDIUM — yorum işaretleri silinir (zayıf blacklist)
+for marker in ("--", "#", "/*", "*/"):
+    username = username.replace(marker, "")
+    password = password.replace(marker, "")
+query = ("SELECT id, username, role FROM users "
+         f"WHERE username='{username}' AND password='{password}'")
+row = conn.execute(query).fetchone()""",
+    "high": r"""# HIGH — WAF: boşluk, -- ve or/and/union/select reddedilir
+WAF = re.compile(r"(--)|(\bor\b)|(\band\b)|(\bunion\b)|(\bselect\b)|[ \t]", re.I)
+if WAF.search(username) or WAF.search(password):
+    return "WAF isteği engelledi."
+# Filtreye takılmazsa girdi yine gömülür — asıl açık burada.
+query = ("SELECT id, username, role FROM users "
+         f"WHERE username='{username}' AND password='{password}'")
+row = conn.execute(query).fetchone()""",
+    "impossible": r"""# IMPOSSIBLE — parametreli sorgu (güvenli)
+query = "SELECT id, username, role FROM users WHERE username = ? AND password = ?"
+row = conn.execute(query, (username, password)).fetchone()""",
+}
 
-def _apply_filter(level, value):
-    """(filtrelenmis_deger, engellendi_mi) döner."""
-    if level == "low":
-        return value, False
-    if level == "medium":
-        return value.replace(" ", "").replace("\t", "").replace("\n", ""), False
-    if level == "high":
-        if WAF.search(value):
-            return value, True
-        return value, False
-    abort(404)
+# HIGH seviyesindeki WAF: bu kalıplardan biri girdide varsa istek reddedilir.
+WAF = re.compile(r"(--)|(\bor\b)|(\band\b)|(\bunion\b)|(\bselect\b)|[ \t]", re.IGNORECASE)
+
+# MEDIUM seviyesinde girdiden silinen yorum dizileri.
+COMMENT_MARKERS = ("--", "#", "/*", "*/")
+
+
+def _strip_comments(value):
+    for marker in COMMENT_MARKERS:
+        value = value.replace(marker, "")
+    return value
 
 
 @bp.route("/<level>", methods=["GET", "POST"])
@@ -39,25 +62,40 @@ def level(level):
 
     query = None
     result = None
-    blocked = False
     message = None
 
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
 
-        u, b1 = _apply_filter(level, username)
-        p, b2 = _apply_filter(level, password)
-        blocked = b1 or b2
+        run = True
+        parametrized = False
+        u, p = username, password
 
-        if blocked:
-            message = ("err", "WAF isteği engelledi: yasaklı bir kalıp içeriyor.")
-        else:
-            # Bilinçli olarak zafiyetli: girdi doğrudan sorguya gömülüyor.
-            query = f"SELECT id, username, role FROM users WHERE username='{u}' AND password='{p}'"
+        if level == "medium":
+            # Zayıf blacklist: yorum işaretlerini silmek SQLi'yi durdurmaz.
+            u, p = _strip_comments(username), _strip_comments(password)
+        elif level == "high":
+            if WAF.search(username) or WAF.search(password):
+                run = False
+                message = ("err", "WAF isteği engelledi: yasaklı bir kalıp içeriyor.")
+        elif level == "impossible":
+            # Güvenli: değerler parametre olarak bağlanır.
+            parametrized = True
+
+        if run:
             conn = get_conn(DB_NAME)
             try:
-                row = conn.execute(query).fetchone()
+                if parametrized:
+                    query = "SELECT id, username, role FROM users WHERE username = ? AND password = ?"
+                    row = conn.execute(query, (username, password)).fetchone()
+                else:
+                    # Zafiyetli: girdi doğrudan sorgu metnine gömülüyor.
+                    query = (
+                        "SELECT id, username, role FROM users "
+                        f"WHERE username='{u}' AND password='{p}'"
+                    )
+                    row = conn.execute(query).fetchone()
             except Exception as exc:
                 row = None
                 message = ("err", f"SQL hatası: {exc}")
@@ -76,6 +114,7 @@ def level(level):
         level=level,
         levels=LEVELS,
         info=LEVEL_INFO[level],
+        source=LEVEL_SOURCE[level],
         query=query,
         result=result,
         message=message,
